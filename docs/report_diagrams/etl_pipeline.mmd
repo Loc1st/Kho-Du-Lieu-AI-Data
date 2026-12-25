@@ -1,0 +1,41 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '15px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart LR
+    subgraph S1["1. Khởi tạo và Trích xuất"]
+        A["Bước 1: GET_LOCK('phone_real_pipeline', 30)<br/>Chạy DDL 06_real_schema.sql<br/>và 07_real_olap_views.sql"]
+        B["Bước 2: Đóng phiên running treo cũ<br/>Ghi etl_run (run_id, SHA-256,<br/>trang_thai = running)"]
+        C["Bước 3: Extract bằng openpyxl<br/>Kiểm tra đúng 9 sheet<br/>Nạp 683 dòng JSON vào staging_excel"]
+        A --> B --> C
+    end
+    subgraph S2["2. Biến đổi và Kiểm định"]
+        D["Bước 4: Transform<br/>Chuẩn hóa NFC, giữ nguyên NULL<br/>Đối chiếu Nguon_du_lieu theo loại"]
+        E["Bước 5: Kiểm tra chất lượng<br/>Kiểu dữ liệu, URL, gia_ban <= gia_goc<br/>Dung sai 0,5 đpt, tổng thị phần"]
+        F["Bước 6: Kiểm tra snapshot đầy đủ<br/>6 sheet không rỗng, sụt dòng <= 10%<br/>Ghi etl_sheet và etl_reject"]
+        D --> E --> F
+    end
+    G{"Số lỗi<br/>etl_reject<br/>bằng 0?"}
+    subgraph S3["3. Xuất bản / Rollback và Kết thúc"]
+        OK["Bước 7a (Hợp lệ): Giao dịch InnoDB<br/>Xóa ngược FK, nạp Source,<br/>INSERT...SELECT sang DW, Commit (success)"]
+        ERR["Bước 7b (Có lỗi): Không xuất bản<br/>hoặc Rollback khi gặp ngoại lệ,<br/>giữ nguyên Source và DW cũ (failed)"]
+        END["Bước 8: Giải phóng khóa<br/>RELEASE_LOCK('phone_real_pipeline')<br/>trong khối finally"]
+        OK --> END
+        ERR --> END
+    end
+    C --> D
+    F --> G
+    G -- "Có (0 lỗi)" --> OK
+    G -- "Không (có lỗi)" --> ERR

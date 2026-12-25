@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho dữ liệu thị trường điện thoại Việt Nam</title>
+<script defer src="/vendor/chart.umd.min.js"></script><script defer src="/app.js"></script><style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; color: #fff; }
+    .brand p { font-size: 13px; color: var(--muted); }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    main { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Bộ lọc OLAP */
+    .filter-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 190px; flex: 1; }
+    .filter-group label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    select, input, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Bảng dữ liệu */
+    .table-wrap { overflow-x: auto; max-height: 390px; overflow-y: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #0f172a; color: var(--muted); position: sticky; top: 0; font-weight: 600; z-index: 1; }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.chart-box{height:310px;position:relative}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px;min-width:0}.panel h2{font-size:16px;margin-bottom:14px}.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}.kpis article{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}.kpis strong{display:block;color:var(--accent);font-size:21px;margin-top:10px}.muted{color:var(--muted);font-size:13px}.status{padding:12px;border-radius:8px;margin-bottom:15px;background:var(--panel-2)}.status.error{color:#fecaca;border:1px solid var(--red)}.table-wrap{overflow:auto;max-height:450px}table{width:100%;border-collapse:collapse}td,th{padding:9px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;font-size:13px}th{color:var(--accent)}.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:end}.row label{display:flex;flex-direction:column;gap:5px}textarea{width:100%;min-height:150px;font-family:Consolas,monospace;margin:12px 0}button:disabled{opacity:.5;cursor:wait}.filter-group{min-width:145px}.brand h1{font-size:19px}h3{font-size:14px;margin:16px 0 8px}@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}main{padding:12px}.brand h1{font-size:15px}}
+a{color:var(--accent)} td.note{white-space:normal;min-width:220px;max-width:420px;overflow-wrap:anywhere} .filter-group select{max-width:100%} .panel .muted{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Kho dữ liệu thị trường điện thoại Việt Nam</h1><p>Galaxy Schema · Dữ liệu công khai từ workbook</p></div>
+  <nav class="nav-tabs" aria-label="Chức năng">
+    <button class="tab-btn active" data-tab="dashboard">Phân tích OLAP</button>
+    <button class="tab-btn" data-tab="etl">ETL &amp; Data Quality</button>
+    <button class="tab-btn" data-tab="sql">SQL Playground</button>
+  </nav>
+</header>
+<main>
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+  <section class="tab-pane active" id="dashboard">
+    <div class="row">
+      <label>Nhóm dữ liệu
+        <select id="dataset">
+          <option value="gia_san_pham">Sản phẩm và giá niêm yết</option>
+          <option value="danh_gia">Đánh giá khách hàng</option>
+          <option value="thi_phan">Thị phần xuất xưởng</option>
+          <option value="doanh_so_tmdt">Doanh số TMĐT</option>
+          <option value="ban_le">Chuỗi bán lẻ</option>
+        </select>
+      </label>
+    </div>
+    <div id="filters" class="filter-bar"></div>
+    <div class="kpis" id="kpis"></div>
+    <article class="panel" id="chartPanel" hidden>
+      <h2 id="chartTitle"></h2><p class="muted" id="datasetNote"></p>
+      <div class="chart-box"><canvas id="mainChart" role="img" aria-labelledby="chartTitle"></canvas></div>
+    </article>
+    <article class="panel">
+      <h2>Chi tiết và nguồn tham chiếu</h2>
+      <div id="details" class="table-wrap"></div>
+    </article>
+  </section>
+  <section class="tab-pane" id="etl">
+    <div class="row">
+      <label>Lần nhập<select id="runId"></select></label>
+      <button class="btn btn-secondary" id="refreshEtl">Tải lại nhật ký</button>
+      <button class="btn" id="runTests">Kiểm tra kho hiện tại</button>
+    </div>
+    <article class="panel"><h2>Nhật ký nhập workbook</h2><div id="etlLogs" class="table-wrap"></div></article>
+    <article class="panel"><h2>Kiểm tra dữ liệu theo sheet</h2><div id="quality" class="table-wrap"></div></article>
+    <article class="panel"><h2>Dòng lỗi trong lần nhập</h2><div id="rejects" class="table-wrap"></div></article>
+    <article class="panel"><h2>Kết quả kiểm thử</h2><div id="testResults" class="table-wrap"></div></article>
+    <article class="panel">
+      <h2>Benchmark Source và Data Warehouse</h2>
+      <p class="muted">Trung vị thời gian truy vấn (ms), gồm đọc kết quả. Kết quả được đối soát cho từng truy vấn.</p>
+      <div id="benchmark" class="table-wrap"></div>
+    </article>
+  </section>
+  <section class="tab-pane" id="sql">
+    <article class="panel">
+      <h2>SQL Playground</h2>
+      <div class="row">
+        <label>Database<select id="sqlDatabase"><option>phone_real_dw</option><option>phone_real_source</option></select></label>
+        <label>Truy vấn mẫu<select id="sqlSample"></select></label>
+        <button class="btn" id="executeSql">Chạy SELECT</button>
+      </div>
+      <textarea id="sqlText" aria-label="Câu truy vấn SQL" spellcheck="false"></textarea>
+      <p class="muted">Một câu SELECT trên các bảng được hỗ trợ, hiển thị tối đa 500 dòng.</p>
+      <p id="sqlTiming" class="muted"></p>
+      <div id="sqlResult" class="table-wrap"></div>
+    </article>
+  </section>
+</main>
+</body>
+</html>

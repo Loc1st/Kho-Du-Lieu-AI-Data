@@ -1,0 +1,45 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '15px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart LR
+    subgraph L1["1. Nguồn đầu vào"]
+        X["Workbook Excel<br/>du-lieu-ban-dien-thoai-viet-nam.xlsx<br/>(9 sheet, 683 dòng staging,<br/>466 dòng nghiệp vụ, 101 mã nguồn)"]
+    end
+    subgraph L2["2. Tiến trình ETL (Python)"]
+        E["etl/real_workbook.py<br/>Trích xuất openpyxl, chuẩn hóa NFC,<br/>giữ NULL, kiểm định hợp đồng"]
+        P["etl/real_pipeline.py<br/>Khóa GET_LOCK, kiểm tra sụt dòng <= 10%,<br/>giao dịch InnoDB nguyên tử"]
+        E --> P
+    end
+    subgraph L3["3. Cơ sở dữ liệu MariaDB 10.4.32"]
+        STG["phone_real_source (Staging/Audit)<br/>staging_excel, etl_run,<br/>etl_sheet, etl_reject (3 FK)"]
+        SRC["phone_real_source (Cốt lõi)<br/>6 danh mục, 5 nghiệp vụ<br/>(776 bản ghi, 22 FK)"]
+        DW["phone_real_dw (Galaxy Schema)<br/>6 Dimension, 5 Fact<br/>(776 bản ghi, 22 FK)"]
+        VW["phone_real_dw (5 View OLAP)<br/>vw_gia_san_pham, vw_danh_gia,<br/>vw_thi_phan, vw_doanh_so_tmdt, vw_ban_le"]
+        STG --> SRC
+        SRC --> DW
+        DW --> VW
+    end
+    subgraph L4["4. Ứng dụng Web MVC (:8050)"]
+        API["ThreadingHTTPServer và MvcRouter<br/>/api/filters, /api/overview,<br/>/api/etl, /api/run_tests, /api/sql"]
+        UI["Dashboard Web (Chart.js 4.4.1)<br/>Phân tích OLAP, ETL và Data Quality,<br/>SQL Playground"]
+        API --> UI
+    end
+    X --> E
+    P --> STG
+    P --> SRC
+    P --> DW
+    STG --> API
+    VW --> API

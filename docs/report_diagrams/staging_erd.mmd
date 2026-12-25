@@ -1,0 +1,51 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+erDiagram
+    etl_run {
+        char_32 run_id PK
+        varchar_255 workbook
+        char_64 workbook_sha256
+        varchar_16 trang_thai
+        timestamp_6 bat_dau
+        timestamp_6 ket_thuc
+        text loi
+    }
+    staging_excel {
+        char_32 run_id PK, FK
+        varchar_40 sheet PK
+        int_unsigned dong_excel PK
+        json payload
+    }
+    etl_sheet {
+        char_32 run_id PK, FK
+        varchar_40 sheet PK
+        int_unsigned so_dong_staging
+        int_unsigned so_dong_du_lieu
+        int_unsigned so_dong_hop_le
+        int_unsigned so_dong_loi
+        json null_theo_cot
+    }
+    etl_reject {
+        char_32 run_id PK, FK
+        varchar_40 sheet PK
+        int_unsigned dong_excel PK
+        text ly_do
+    }
+
+    etl_run ||--o{ staging_excel : "staging_excel_ibfk_1 (run_id)"
+    etl_run ||--o{ etl_sheet : "etl_sheet_ibfk_1 (run_id)"
+    etl_run ||--o{ etl_reject : "etl_reject_ibfk_1 (run_id)"

@@ -1,0 +1,42 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '15px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart LR
+    subgraph S1["Lớp nguồn dữ liệu"]
+        A1["Hệ thống giao dịch (OLTP)"]
+        A2["Tệp bảng tính (Excel, CSV)"]
+        A3["Dữ liệu công khai bên ngoài"]
+    end
+    subgraph S2["Lớp Staging và ETL"]
+        B1["Vùng đệm (Staging Area)"]
+        B2["Quy trình ETL: Trích xuất, Làm sạch, Chuẩn hóa, Kiểm định"]
+        B1 --> B2
+    end
+    subgraph S3["Lớp lưu trữ Kho dữ liệu"]
+        C1["Kho dữ liệu (Fact và Dimension)"]
+        C2["Siêu dữ liệu và Audit"]
+    end
+    subgraph S4["Lớp khai thác OLAP và BI"]
+        D1["Truy vấn phân tích OLAP"]
+        D2["Dashboard và Báo cáo"]
+    end
+    A1 --> B1
+    A2 --> B1
+    A3 --> B1
+    B2 --> C1
+    B2 --> C2
+    C1 --> D1
+    C1 --> D2

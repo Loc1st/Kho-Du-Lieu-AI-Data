@@ -1,0 +1,121 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+erDiagram
+    dim_thuong_hieu {
+        varchar_80 thuong_hieu PK
+    }
+    dim_san_pham {
+        varchar_80 thuong_hieu PK, FK
+        varchar_160 mau_dien_thoai PK
+    }
+    dim_thoi_gian {
+        varchar_32 ky PK
+        varchar_12 loai_ky
+        smallint nam
+        tinyint quy
+        date ngay_bat_dau
+        date ngay_ket_thuc
+    }
+    dim_kenh {
+        varchar_160 kenh PK
+    }
+    dim_chuoi {
+        varchar_160 chuoi PK
+    }
+    dim_nguon {
+        varchar_24 ma_nguon PK
+        varchar_255 ten_nguon
+        varchar_255 to_chuc
+        varchar_255 loai_du_lieu
+        varchar_2048 link_nguon
+    }
+    fact_gia_san_pham {
+        varchar_48 sku PK
+        varchar_160 chuoi PK, FK
+        varchar_160 nguoi_ban PK
+        varchar_32 ky PK, FK
+        varchar_80 thuong_hieu FK
+        varchar_160 mau_dien_thoai FK
+        varchar_160 kenh FK
+        varchar_24 ma_nguon FK
+        bigint gia_ban_vnd
+        bigint gia_goc_vnd
+    }
+    fact_danh_gia {
+        varchar_48 ma_danh_gia PK
+        varchar_80 thuong_hieu FK
+        varchar_160 mau_dien_thoai FK
+        varchar_32 ky FK
+        varchar_32 ngay_danh_gia FK
+        varchar_160 kenh FK
+        varchar_160 chuoi FK
+        varchar_24 ma_nguon FK
+        tinyint diem_sao
+    }
+    fact_thi_phan {
+        varchar_32 ky PK, FK
+        varchar_80 thuong_hieu PK, FK
+        varchar_100 to_chuc_nguon PK
+        varchar_24 ma_nguon FK
+        smallint thu_hang
+        decimal_12_8 thi_phan
+    }
+    fact_doanh_so_tmdt {
+        varchar_32 ky PK, FK
+        varchar_160 doi_tuong PK
+        varchar_160 thuong_hieu_hoac_nganh PK
+        varchar_160 kenh PK, FK
+        varchar_100 to_chuc_nguon PK
+        varchar_80 thuong_hieu FK
+        varchar_24 ma_nguon FK
+        decimal_20_4 doanh_so_ty_vnd
+    }
+    fact_ban_le {
+        varchar_32 ky PK, FK
+        varchar_160 doanh_nghiep PK
+        varchar_160 chuoi PK, FK
+        varchar_24 ma_nguon FK
+        decimal_20_4 doanh_thu_ty_vnd
+        int so_cua_hang_cuoi_nam
+    }
+
+    dim_thuong_hieu ||--o{ dim_san_pham : "dim_san_pham_ibfk_1"
+    dim_san_pham ||--o{ fact_gia_san_pham : "fact_gia_san_pham_ibfk_1"
+    dim_thoi_gian ||--o{ fact_gia_san_pham : "fact_gia_san_pham_ibfk_2"
+    dim_kenh ||--o{ fact_gia_san_pham : "fact_gia_san_pham_ibfk_3"
+    dim_chuoi ||--o{ fact_gia_san_pham : "fact_gia_san_pham_ibfk_4"
+    dim_nguon ||--o{ fact_gia_san_pham : "fact_gia_san_pham_ibfk_5"
+
+    dim_san_pham ||--o{ fact_danh_gia : "fact_danh_gia_ibfk_1"
+    dim_thoi_gian ||--o{ fact_danh_gia : "fact_danh_gia_ibfk_2 (ky)"
+    dim_kenh ||--o{ fact_danh_gia : "fact_danh_gia_ibfk_3"
+    dim_chuoi ||--o{ fact_danh_gia : "fact_danh_gia_ibfk_4"
+    dim_thoi_gian |o--o{ fact_danh_gia : "fact_danh_gia_ibfk_5 (ngay_danh_gia)"
+    dim_nguon ||--o{ fact_danh_gia : "fact_danh_gia_ibfk_6"
+
+    dim_thoi_gian ||--o{ fact_thi_phan : "fact_thi_phan_ibfk_1"
+    dim_thuong_hieu ||--o{ fact_thi_phan : "fact_thi_phan_ibfk_2"
+    dim_nguon ||--o{ fact_thi_phan : "fact_thi_phan_ibfk_3"
+
+    dim_thoi_gian ||--o{ fact_doanh_so_tmdt : "fact_doanh_so_tmdt_ibfk_1"
+    dim_kenh ||--o{ fact_doanh_so_tmdt : "fact_doanh_so_tmdt_ibfk_2"
+    dim_thuong_hieu |o--o{ fact_doanh_so_tmdt : "fact_doanh_so_tmdt_ibfk_3"
+    dim_nguon ||--o{ fact_doanh_so_tmdt : "fact_doanh_so_tmdt_ibfk_4"
+
+    dim_thoi_gian ||--o{ fact_ban_le : "fact_ban_le_ibfk_1"
+    dim_chuoi ||--o{ fact_ban_le : "fact_ban_le_ibfk_2"
+    dim_nguon ||--o{ fact_ban_le : "fact_ban_le_ibfk_3"

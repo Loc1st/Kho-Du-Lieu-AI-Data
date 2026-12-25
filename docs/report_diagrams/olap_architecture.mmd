@@ -1,0 +1,72 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '15px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart TD
+    subgraph DW["Bảng vật lý trong kho dữ liệu phone_real_dw"]
+        F1["fact_gia_san_pham (202)"]
+        F2["fact_danh_gia (204)"]
+        F3["fact_thi_phan (40)"]
+        F4["fact_doanh_so_tmdt (16)"]
+        F5["fact_ban_le (4)"]
+        DIM["dim_thoi_gian (11) và dim_nguon (101)"]
+    end
+    subgraph VW["Lớp View OLAP - đối tượng truy vấn logic (sql/07_real_olap_views.sql)"]
+        V1["<<View>> vw_gia_san_pham"]
+        V2["<<View>> vw_danh_gia"]
+        V3["<<View>> vw_thi_phan"]
+        V4["<<View>> vw_doanh_so_tmdt"]
+        V5["<<View>> vw_ban_le"]
+    end
+    subgraph MVC["Tầng dịch vụ truy vấn và REST API (mvc/models và mvc/controllers)"]
+        M1["olap_model.py: Lọc theo grain, KPI tổng hợp, rollup theo hãng và kỳ"]
+        M2["sql_model.py: Kiểm tra SELECT an toàn (READ ONLY, 3 giây, 500 dòng)"]
+        M3["etl_model.py: Đọc nhật ký etl_run, etl_sheet, etl_reject và CSV benchmark"]
+        R["router.py: /api/filters, /api/overview, /api/etl, /api/run_tests, /api/sql"]
+        M1 --> R
+        M2 --> R
+        M3 --> R
+    end
+    subgraph WEB["Giao diện Web Dashboard (web/index.html, web/app.js, Chart.js 4.4.1)"]
+        W1["Tab Phân tích OLAP (5 nhóm dữ liệu, bộ lọc đa chiều, biểu đồ, bảng chi tiết)"]
+        W2["Tab ETL và Data Quality (Nhật ký nhập, thống kê NULL, 8 kiểm thử DQ, Benchmark)"]
+        W3["Tab SQL Playground (Thực thi SELECT trên phone_real_dw và phone_real_source)"]
+    end
+
+    F1 -. "phụ thuộc truy vấn" .-> V1
+    F2 -. "phụ thuộc truy vấn" .-> V2
+    F3 -. "phụ thuộc truy vấn" .-> V3
+    F4 -. "phụ thuộc truy vấn" .-> V4
+    F5 -. "phụ thuộc truy vấn" .-> V5
+    DIM -. "JOIN kỳ và URL" .-> V1
+    DIM -. "JOIN và LEFT JOIN" .-> V2
+    DIM -. "JOIN" .-> V3
+    DIM -. "JOIN" .-> V4
+    DIM -. "JOIN" .-> V5
+
+    V1 --> M1
+    V2 --> M1
+    V3 --> M1
+    V4 --> M1
+    V5 --> M1
+    V1 -.-> M2
+    V2 -.-> M2
+    V3 -.-> M2
+    V4 -.-> M2
+    V5 -.-> M2
+
+    R --> W1
+    R --> W2
+    R --> W3

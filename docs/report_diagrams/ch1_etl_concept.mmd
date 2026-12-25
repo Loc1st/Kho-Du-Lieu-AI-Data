@@ -1,0 +1,24 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart LR
+    E["Trích xuất (Extract): Đọc dữ liệu từ các nguồn không đồng nhất vào vùng đệm"]
+    T["Biến đổi (Transform): Chuẩn hóa định dạng, kiểm tra ràng buộc, tách bản ghi lỗi"]
+    L["Nạp dữ liệu (Load): Ghi đồng bộ vào bảng Dimension và bảng Fact trong giao dịch"]
+    Q["Kiểm soát chất lượng và nhật ký (Data Quality và Audit Log)"]
+    E --> T --> L
+    T --> Q
+    L --> Q

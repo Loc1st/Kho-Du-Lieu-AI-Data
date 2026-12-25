@@ -1,0 +1,28 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Times, serif',
+    'fontSize': '14px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#333333',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+flowchart TD
+    Cube["Khối dữ liệu đa chiều (Chiều Thời gian, Chiều Sản phẩm, Chiều Chuỗi bán lẻ)"]
+    R["Roll-up: Tổng hợp từ mức chi tiết lên mức cao hơn (SKU lên Thương hiệu)"]
+    D["Drill-down: Phân rã từ mức tổng quan xuống chi tiết (Thương hiệu xuống Mẫu máy)"]
+    S["Slice: Cố định một giá trị trên một chiều (Loại kỳ bằng Quý)"]
+    Di["Dice: Lọc đồng thời trên nhiều chiều (Thương hiệu, Chuỗi và Phân khúc giá)"]
+    P["Pivot: Xoay trục trình bày bảng chéo giữa hai chiều phân tích"]
+    Cube --> R
+    Cube --> D
+    Cube --> S
+    Cube --> Di
+    Cube --> P
